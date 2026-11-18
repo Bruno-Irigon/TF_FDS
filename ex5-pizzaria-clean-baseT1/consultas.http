@@ -1,0 +1,69 @@
+### Consultas para testar os casos de uso
+
+### UC1
+GET http://localhost:8080/cardapio/lista
+
+
+### UC2 
+POST http://localhost:8080/cardapio/corrente/2
+
+### UC3
+
+POST http://localhost:8080/cardapio/corrente/1
+
+#### parte 2 da UC3
+
+GET http://localhost:8080/descontos/politicas
+
+### UC4
+POST http://localhost:8080/descontos/corrente/PromocaoVerao
+
+### UC5 
+GET http://localhost:8080/cardapio/corrente
+
+
+### UC6
+POST http://localhost:8080/pedido
+Content-Type: application/json
+
+{
+  "cpfCliente": "9001",
+  "itens": [
+    { "idProduto": 1, "quantidade": 2 },
+    { "idProduto": 2, "quantidade": 1 }
+  ]
+}
+### Outro pedido, mas agora ele dá errado
+POST http://localhost:8080/pedido
+Content-Type: application/json
+
+{
+  "cpfCliente": "9001",
+  "itens": [
+    { "idProduto": 3, "quantidade": 31 }
+  ]
+}
+
+### Cliente que nao existe -> 400
+POST http://localhost:8080/pedido
+Content-Type: application/json
+
+{
+  "cpfCliente": "1234",
+  "itens": [ { "idProduto": 1, "quantidade": 1 } ]
+}
+
+### Produto fora do cardapio corrente -> 400
+POST http://localhost:8080/pedido
+Content-Type: application/json
+
+{
+  "cpfCliente": "9001",
+  "itens": [ { "idProduto": 50, "quantidade": 1 } ]
+}
+
+
+### UC7
+### Mostra o status atual
+GET http://localhost:8080/pedido/1/status
+

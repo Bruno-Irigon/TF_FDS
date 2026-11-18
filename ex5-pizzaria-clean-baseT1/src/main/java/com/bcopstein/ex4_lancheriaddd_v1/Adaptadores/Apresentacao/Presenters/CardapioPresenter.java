@@ -9,8 +9,10 @@ public class CardapioPresenter {
         private String descricao;
         private int preco;
         private boolean indicacao;
+        private boolean disponivel;
         
-        public ItemCardapioPresenter(Long id, String descricao, int preco, boolean indicacao) {
+        public ItemCardapioPresenter(Long id, String descricao, int preco, boolean indicacao, boolean disponivel) {
+            this.disponivel = disponivel;
             this.id = id;
             this.descricao = descricao;
             this.preco = preco;
@@ -32,6 +34,10 @@ public class CardapioPresenter {
         public boolean isIndicacao() {
             return indicacao;
         }
+
+        public boolean isDisponivel() {
+            return disponivel;
+        }
     }
 
     private String titulo;
@@ -46,8 +52,8 @@ public class CardapioPresenter {
         return titulo;
     }
 
-    public void insereItem(long id,String titulo,int preco,boolean sugestao){
-        itens.add(new ItemCardapioPresenter(id, titulo, preco, sugestao));
+    public void insereItem(long id,String titulo,int preco,boolean sugestao,boolean disponivel){
+        itens.add(new ItemCardapioPresenter(id, titulo, preco, sugestao, disponivel));
     }
     
     public List<ItemCardapioPresenter> getItens() {

@@ -63,3 +63,35 @@ create table if not exists cardapio_produto (
   foreign key (cardapio_id) references cardapios(id),
   foreign key (produto_id) references produtos(id)
 );
+
+-- Tabela de Pedidos
+create table if not exists pedidos (
+  id bigint auto_increment primary key,
+  cliente_cpf varchar(15) not null,
+  status varchar(20) not null,
+  data_hora_pagamento timestamp,
+  valor double precision,
+  impostos double precision,
+  desconto double precision,
+  valor_cobrado double precision,
+  foreign key (cliente_cpf) references clientes(cpf)
+);
+
+-- Itens de cada pedido
+create table if not exists itens_pedido (
+  id bigint auto_increment primary key,
+  pedido_id bigint not null,
+  produto_id bigint not null,
+  quantidade int not null,
+  foreign key (pedido_id) references pedidos(id),
+  foreign key (produto_id) references produtos(id)
+);
+
+-- Historico das mudancas de status do pedido (status + data/hora)
+create table if not exists historico_pedido (
+  id bigint auto_increment primary key,
+  pedido_id bigint not null,
+  status varchar(20) not null,
+  data_hora timestamp not null,
+  foreign key (pedido_id) references pedidos(id)
+);

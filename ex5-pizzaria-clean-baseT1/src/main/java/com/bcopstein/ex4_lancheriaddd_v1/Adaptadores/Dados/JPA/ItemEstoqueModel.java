@@ -23,6 +23,7 @@ public class ItemEstoqueModel {
 
     public Long getId() { return id; }
     public int getQuantidade() { return quantidade; }
+    public void setQuantidade(int quantidade) { this.quantidade = quantidade; }
     public IngredienteModel getIngrediente() { return ingrediente; }
 
     public ItemEstoque toItemEstoque() {

@@ -61,6 +61,18 @@ public class Pedido {
         this.status = status;
     }
 
+    public void setImpostos(double impostos){
+        this.impostos = impostos;
+    }
+
+    public void setDesconto(double desconto){
+        this.desconto = desconto;
+    }
+
+    public void setValorCobrado(double valorCobrado){
+        this.valorCobrado = valorCobrado;
+    }
+
     public double getValor() {
         return valor;
     }

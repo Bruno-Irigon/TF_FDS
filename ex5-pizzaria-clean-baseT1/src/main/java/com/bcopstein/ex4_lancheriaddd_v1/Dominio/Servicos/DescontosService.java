@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos.Descontos.PoliticaDesconto;
 
 @Service
@@ -34,6 +35,10 @@ public class DescontosService {
 
     public PoliticaDesconto getPoliticaCorrente(){
         return politicaCorrente;
+    }
+
+    public double calculaDesconto(Pedido pedido){
+        return politicaCorrente.calculaDesconto(pedido);
     }
 
     public boolean definePoliticaCorrente(String codigo){

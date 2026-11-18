@@ -83,7 +83,8 @@ public class CardapioController {
         CardapioPresenter cardapioPresenter = new CardapioPresenter(cardapioResponse.getCardapio().getCabecalhoCardapio().titulo());
         for(Produto produto:cardapioResponse.getCardapio().getProdutos()){
             boolean sugestao = conjIdSugestoes.contains(produto.getId());
-            cardapioPresenter.insereItem(produto.getId(), produto.getDescricao(), produto.getPreco(), sugestao);
+            boolean disponivel = !cardapioResponse.getIndisponiveis().contains(produto.getId());
+            cardapioPresenter.insereItem(produto.getId(), produto.getDescricao(), produto.getPreco(), sugestao, disponivel);
         }
         return cardapioPresenter;
     }

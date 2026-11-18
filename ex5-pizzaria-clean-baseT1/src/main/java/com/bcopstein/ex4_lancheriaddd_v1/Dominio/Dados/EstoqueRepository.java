@@ -7,4 +7,5 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemEstoque;
 public interface EstoqueRepository {
     List<ItemEstoque> recuperaTodos();
     ItemEstoque recuperaPorIngrediente(long idIngrediente);
+    void atualizaQuantidade(long idIngrediente, int quantidade);
 }

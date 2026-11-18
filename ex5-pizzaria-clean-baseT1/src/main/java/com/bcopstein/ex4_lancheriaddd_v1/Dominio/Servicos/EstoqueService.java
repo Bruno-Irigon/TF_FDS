@@ -1,11 +1,17 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.EstoqueRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Ingrediente;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemEstoque;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Produto;
 
 @Service
@@ -26,5 +32,43 @@ public class EstoqueService {
             }
         }
         return true;
+    }
+
+    // devolve os itens do pedido que nao podem ser atendidos (lista vazia = tem tudo)
+    public List<ItemPedido> itensSemEstoque(List<ItemPedido> itens){
+        // copia das quantidades pra ir descontando conforme "reserva" cada item
+        Map<Long, Integer> disponivel = new HashMap<>();
+        for (ItemEstoque ie : estoqueRepository.recuperaTodos()) {
+            disponivel.put(ie.getIngrediente().getId(), ie.getQuantidade());
+        }
+        List<ItemPedido> faltando = new ArrayList<>();
+        for (ItemPedido item : itens) {
+            List<Ingrediente> ingredientes = item.getItem().getReceita().getIngredientes();
+            boolean tem = true;
+            for (Ingrediente ing : ingredientes) {
+                if (disponivel.getOrDefault(ing.getId(), 0) < item.getQuantidade()) {
+                    tem = false;
+                }
+            }
+            if (tem) {
+                for (Ingrediente ing : ingredientes) {
+                    disponivel.put(ing.getId(), disponivel.get(ing.getId()) - item.getQuantidade());
+                }
+            } else {
+                faltando.add(item);
+            }
+        }
+        return faltando;
+    }
+
+    // tira do estoque os ingredientes usados pelos itens do pedido
+    public void baixaEstoque(List<ItemPedido> itens){
+        for (ItemPedido item : itens) {
+            for (Ingrediente ing : item.getItem().getReceita().getIngredientes()) {
+                ItemEstoque ie = estoqueRepository.recuperaPorIngrediente(ing.getId());
+                int nova = ie.getQuantidade() - item.getQuantidade();
+                estoqueRepository.atualizaQuantidade(ing.getId(), nova);
+            }
+        }
     }
 }

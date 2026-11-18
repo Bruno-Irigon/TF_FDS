@@ -39,6 +39,16 @@ public class CardapioService {
         return cardapioRepository.recuperaPorId(idCardapioCorrente);
     }
 
+    // procura o produto dentro do cardapio corrente (null se nao estiver nele)
+    public Produto recuperaProdutoCardapioCorrente(long idProduto){
+        for (Produto p : recuperaCardapioCorrente().getProdutos()) {
+            if (p.getId() == idProduto) {
+                return p;
+            }
+        }
+        return null;
+    }
+
     public Cardapio recuperaCardapio(long Id){
         return cardapioRepository.recuperaPorId(Id);
     }

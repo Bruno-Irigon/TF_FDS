@@ -34,4 +34,11 @@ public class EstoqueRepositoryJPA implements EstoqueRepository {
         }
         return item.toItemEstoque();
     }
+
+    @Override
+    public void atualizaQuantidade(long idIngrediente, int quantidade) {
+        ItemEstoqueModel item = estoqueRep.findByIngredienteId(idIngrediente);
+        item.setQuantidade(quantidade);
+        estoqueRep.save(item);
+    }
 }
