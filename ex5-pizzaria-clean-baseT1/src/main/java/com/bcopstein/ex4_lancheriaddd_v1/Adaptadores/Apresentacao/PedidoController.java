@@ -15,6 +15,8 @@ import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.Ite
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.MudancaStatusPresenter;
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.PedidoPresenter;
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.StatusPedidoPresenter;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.CancelarPedidoUC;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.PagarPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.StatusPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.SubmeterPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Requests.PedidoRequest;
@@ -28,10 +30,15 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
 public class PedidoController {
     private SubmeterPedidoUC submeterPedidoUC;
     private StatusPedidoUC statusPedidoUC;
+    private CancelarPedidoUC cancelarPedidoUC;
+    private PagarPedidoUC pagarPedidoUC;
 
-    public PedidoController(SubmeterPedidoUC submeterPedidoUC, StatusPedidoUC statusPedidoUC) {
+    public PedidoController(SubmeterPedidoUC submeterPedidoUC, StatusPedidoUC statusPedidoUC,
+                            CancelarPedidoUC cancelarPedidoUC, PagarPedidoUC pagarPedidoUC) {
         this.submeterPedidoUC = submeterPedidoUC;
         this.statusPedidoUC = statusPedidoUC;
+        this.cancelarPedidoUC = cancelarPedidoUC;
+        this.pagarPedidoUC = pagarPedidoUC;
     }
 
     // UC6
@@ -61,6 +68,30 @@ public class PedidoController {
             return ResponseEntity.ok(new StatusPedidoPresenter(resp.pedido().getId(),
                                      resp.pedido().getStatus().toString(), historico));
         } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // UC8
+    @PostMapping("/{id}/cancelar")
+    @CrossOrigin("*")
+    public ResponseEntity<?> cancelaPedido(@PathVariable(value="id") long id){
+        try {
+            Pedido pedido = cancelarPedidoUC.run(id);
+            return ResponseEntity.ok(montaPresenter(pedido, List.of()));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // UC9
+    @PostMapping("/{id}/pagar")
+    @CrossOrigin("*")
+    public ResponseEntity<?> pagaPedido(@PathVariable(value="id") long id){
+        try {
+            Pedido pedido = pagarPedidoUC.run(id);
+            return ResponseEntity.ok("Pedido " + pedido.getId() + " pago e encaminhado para a cozinha");
+        } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }

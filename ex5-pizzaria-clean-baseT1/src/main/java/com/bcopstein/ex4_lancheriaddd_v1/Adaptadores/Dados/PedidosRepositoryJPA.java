@@ -73,6 +73,17 @@ public class PedidosRepositoryJPA implements PedidosRepository {
     }
 
     @Override
+    @Transactional
+    public void registraPagamento(long idPedido, LocalDateTime dataHora) {
+        PedidoModel model = pedidoRep.findById(idPedido).orElse(null);
+        if (model == null) {
+            return;
+        }
+        model.setDataHoraPagamento(dataHora);
+        pedidoRep.save(model);
+    }
+
+    @Override
     public List<MudancaStatus> recuperaHistorico(long idPedido) {
         return historicoRep.findByPedidoIdOrderById(idPedido).stream()
             .map(h -> h.toMudancaStatus())

@@ -1,5 +1,6 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,16 +20,21 @@ public class PedidoService {
     private EstoqueService estoqueService;
     private DescontosService descontosService;
     private ImpostosService impostosService;
+    private IPagamentoService pagamentoService;
+    private ICozinhaService cozinhaService;
 
     @Autowired
     public PedidoService(PedidosRepository pedidosRepository, ClientesRepository clientesRepository,
                          EstoqueService estoqueService, DescontosService descontosService,
-                         ImpostosService impostosService){
+                         ImpostosService impostosService, IPagamentoService pagamentoService,
+                         ICozinhaService cozinhaService){
         this.pedidosRepository = pedidosRepository;
         this.clientesRepository = clientesRepository;
         this.estoqueService = estoqueService;
         this.descontosService = descontosService;
         this.impostosService = impostosService;
+        this.pagamentoService = pagamentoService;
+        this.cozinhaService = cozinhaService;
     }
 
     // verifica a consistencia e monta o pedido com status NOVO (ainda nao grava no banco)
@@ -78,5 +84,36 @@ public class PedidoService {
 
     public List<MudancaStatus> recuperaHistorico(long id){
         return pedidosRepository.recuperaHistorico(id);
+    }
+
+    // so pode cancelar pedido aprovado e ainda nao pago
+    public Pedido cancela(long id){
+        Pedido pedido = recuperaPedido(id);
+        if (pedido.getStatus() != Pedido.Status.APROVADO) {
+            throw new IllegalStateException("Pedido " + id + " nao pode ser cancelado (status " + pedido.getStatus() + ")");
+        }
+        estoqueService.devolveEstoque(pedido.getItens());
+        pedidosRepository.atualizaStatus(id, Pedido.Status.CANCELADO);
+        pedido.setStatus(Pedido.Status.CANCELADO);
+        return pedido;
+    }
+
+    // paga o pedido aprovado e manda para a cozinha
+    public Pedido paga(long id){
+        Pedido pedido = recuperaPedido(id);
+        if (pedido.getStatus() != Pedido.Status.APROVADO) {
+            throw new IllegalStateException("Pedido " + id + " nao pode ser pago (status " + pedido.getStatus() + ")");
+        }
+        if (!pagamentoService.efetuaPagamento(pedido)) {
+            throw new IllegalStateException("Pagamento do pedido " + id + " nao foi efetuado");
+        }
+        LocalDateTime agora = LocalDateTime.now();
+        pedido.setDataHoraPagamento(agora);
+        pedido.setStatus(Pedido.Status.PAGO);
+        pedidosRepository.registraPagamento(id, agora);
+        pedidosRepository.atualizaStatus(id, Pedido.Status.PAGO);
+        // a cozinha muda o status para AGUARDANDO e segue dali
+        cozinhaService.chegadaDePedido(pedido);
+        return pedido;
     }
 }

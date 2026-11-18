@@ -12,6 +12,7 @@ public interface PedidosRepository {
     Pedido recuperaPorId(long id);
     // troca o status do pedido e registra a mudanca (status + data/hora) no historico
     void atualizaStatus(long idPedido, Pedido.Status status);
+    void registraPagamento(long idPedido, LocalDateTime dataHora);
     List<MudancaStatus> recuperaHistorico(long idPedido);
     // quantidade de pedidos pagos pelo cliente a partir da data informada
     long quantidadePedidosPagos(String cpfCliente, LocalDateTime desde);

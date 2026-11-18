@@ -62,6 +62,7 @@ public class PedidoModel {
     }
 
     public void setStatus(Pedido.Status status) { this.status = status; }
+    public void setDataHoraPagamento(LocalDateTime dataHora) { this.dataHoraPagamento = dataHora; }
 
     public Pedido toPedido() {
         List<ItemPedido> itensPedido = new ArrayList<>();

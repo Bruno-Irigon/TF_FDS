@@ -12,7 +12,8 @@ public class Pedido {
         PREPARACAO,
         PRONTO,
         TRANSPORTE,
-        ENTREGUE
+        ENTREGUE,
+        CANCELADO
     }
     private long id;
     private Cliente cliente;
@@ -59,6 +60,10 @@ public class Pedido {
 
     public void setStatus(Status status){
         this.status = status;
+    }
+
+    public void setDataHoraPagamento(LocalDateTime dataHoraPagamento){
+        this.dataHoraPagamento = dataHoraPagamento;
     }
 
     public void setImpostos(double impostos){

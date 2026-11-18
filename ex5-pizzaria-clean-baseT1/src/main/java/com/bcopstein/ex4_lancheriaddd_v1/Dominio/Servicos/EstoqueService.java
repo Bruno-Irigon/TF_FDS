@@ -63,10 +63,19 @@ public class EstoqueService {
 
     // tira do estoque os ingredientes usados pelos itens do pedido
     public void baixaEstoque(List<ItemPedido> itens){
+        alteraEstoque(itens, -1);
+    }
+
+    // devolve os ingredientes pro estoque (pedido cancelado)
+    public void devolveEstoque(List<ItemPedido> itens){
+        alteraEstoque(itens, 1);
+    }
+
+    private void alteraEstoque(List<ItemPedido> itens, int sinal){
         for (ItemPedido item : itens) {
             for (Ingrediente ing : item.getItem().getReceita().getIngredientes()) {
                 ItemEstoque ie = estoqueRepository.recuperaPorIngrediente(ing.getId());
-                int nova = ie.getQuantidade() - item.getQuantidade();
+                int nova = ie.getQuantidade() + sinal * item.getQuantidade();
                 estoqueRepository.atualizaQuantidade(ing.getId(), nova);
             }
         }

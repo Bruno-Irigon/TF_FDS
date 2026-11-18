@@ -67,3 +67,28 @@ Content-Type: application/json
 ### Mostra o status atual
 GET http://localhost:8080/pedido/1/status
 
+
+### UC8
+POST http://localhost:8080/pedido
+Content-Type: application/json
+
+{
+  "cpfCliente": "9002",
+  "itens": [ { "idProduto": 3, "quantidade": 1 } ]
+}
+
+### Cancela
+POST http://localhost:8080/pedido/2/cancelar
+
+### Tenta cancelar de novo mas dá erro
+POST http://localhost:8080/pedido/2/cancelar
+
+
+### UC9
+POST http://localhost:8080/pedido/1/pagar
+
+### Para ver o status do pedido depois de pago
+GET http://localhost:8080/pedido/1/status
+
+
+POST http://localhost:8080/pedido/1/pagar
