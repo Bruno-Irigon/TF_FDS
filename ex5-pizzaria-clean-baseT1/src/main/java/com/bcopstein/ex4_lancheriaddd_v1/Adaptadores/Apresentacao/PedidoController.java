@@ -1,6 +1,7 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao;
 
 import java.util.List;
+import java.time.LocalDate;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.ItemPedidoPresenter;
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.MudancaStatusPresenter;
@@ -24,6 +27,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.StatusPedidoRespons
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.SubmeterPedidoResponse;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.ListarPedidosEntreguesUC;
 
 @RestController
 @RequestMapping("/pedido")
@@ -32,13 +36,16 @@ public class PedidoController {
     private StatusPedidoUC statusPedidoUC;
     private CancelarPedidoUC cancelarPedidoUC;
     private PagarPedidoUC pagarPedidoUC;
+    private ListarPedidosEntreguesUC listarEntreguesUC;
 
     public PedidoController(SubmeterPedidoUC submeterPedidoUC, StatusPedidoUC statusPedidoUC,
-                            CancelarPedidoUC cancelarPedidoUC, PagarPedidoUC pagarPedidoUC) {
+                            CancelarPedidoUC cancelarPedidoUC, PagarPedidoUC pagarPedidoUC, 
+                            ListarPedidosEntreguesUC listarEntreguesUC) {
         this.submeterPedidoUC = submeterPedidoUC;
         this.statusPedidoUC = statusPedidoUC;
         this.cancelarPedidoUC = cancelarPedidoUC;
         this.pagarPedidoUC = pagarPedidoUC;
+        this.listarEntreguesUC = listarEntreguesUC;
     }
 
     // UC6
@@ -104,5 +111,21 @@ public class PedidoController {
         return new PedidoPresenter(pedido.getId(), pedido.getStatus().toString(), pedido.getCliente().getNome(),
                                    itens, pedido.getValor(), pedido.getDesconto(), pedido.getImpostos(),
                                    pedido.getValorCobrado(), naoAtendidos);
+    }
+
+    // UC10
+    @GetMapping("/entregues")
+    @CrossOrigin("*")
+    public ResponseEntity<?> listaEntregues(
+            @RequestParam("inicio") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+            @RequestParam("fim")    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim){
+        try {
+            List<PedidoPresenter> lista = listarEntreguesUC.run(inicio, fim).stream()
+                .map(p -> montaPresenter(p, List.of()))
+                .toList();
+            return ResponseEntity.ok(lista);
+        } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

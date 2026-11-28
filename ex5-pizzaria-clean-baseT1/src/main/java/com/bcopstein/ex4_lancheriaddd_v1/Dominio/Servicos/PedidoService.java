@@ -116,4 +116,11 @@ public class PedidoService {
         cozinhaService.chegadaDePedido(pedido);
         return pedido;
     }
+
+    public List<Pedido> recuperaEntreguesEntre(LocalDateTime inicio, LocalDateTime fim){
+        if (inicio == null || fim == null || inicio.isAfter(fim)) {
+            throw new IllegalArgumentException("Intervalo de datas invalido");
+        }
+        return pedidosRepository.recuperaEntreguesEntre(inicio, fim);
+    }
 }

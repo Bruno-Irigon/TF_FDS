@@ -38,4 +38,6 @@ public class HistoricoPedidoModel {
     public MudancaStatus toMudancaStatus() {
         return new MudancaStatus(status, dataHora);
     }
+
+    public Long getPedidoId() { return pedidoId; }
 }

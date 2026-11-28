@@ -16,4 +16,7 @@ public interface PedidosRepository {
     List<MudancaStatus> recuperaHistorico(long idPedido);
     // quantidade de pedidos pagos pelo cliente a partir da data informada
     long quantidadePedidosPagos(String cpfCliente, LocalDateTime desde);
+
+    // pedidos que passaram para ENTREGUE entre as duas datas
+    List<Pedido> recuperaEntreguesEntre(LocalDateTime inicio, LocalDateTime fim);
 }

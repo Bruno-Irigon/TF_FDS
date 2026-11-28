@@ -94,4 +94,16 @@ public class PedidosRepositoryJPA implements PedidosRepository {
     public long quantidadePedidosPagos(String cpfCliente, LocalDateTime desde) {
         return pedidoRep.countByClienteCpfAndDataHoraPagamentoAfter(cpfCliente, desde);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Pedido> recuperaEntreguesEntre(LocalDateTime inicio, LocalDateTime fim) {
+        return historicoRep
+            .findByStatusAndDataHoraBetweenOrderByDataHora(Pedido.Status.ENTREGUE, inicio, fim)
+            .stream()
+            .map(h -> h.getPedidoId())
+            .distinct()
+            .map(id -> recuperaPorId(id))
+            .toList();
+    }
 }
