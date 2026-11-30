@@ -42,6 +42,18 @@ public class ClientesService {
         return cliente;
     }
 
+    // UC12: devolve o cliente se email e senha baterem, senao null
+    public Cliente autentica(String email, String senha){
+        if (vazio(email) || vazio(senha)) {
+            return null;
+        }
+        Cliente cliente = clientesRepository.recuperaPorEmail(email);
+        if (cliente == null || !cliente.getSenha().equals(hashSenha(senha))) {
+            return null;
+        }
+        return cliente;
+    }
+
     // tambem sera usado no login (UC12) para comparar a senha digitada
     public String hashSenha(String senha){
         try {
@@ -56,4 +68,4 @@ public class ClientesService {
     private boolean vazio(String s){
         return s == null || s.isBlank();
     }
-}
+}

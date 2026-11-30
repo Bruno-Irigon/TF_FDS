@@ -92,3 +92,21 @@ GET http://localhost:8080/pedido/1/status
 
 
 POST http://localhost:8080/pedido/1/pagar
+
+### UC10
+
+GET http://localhost:8080/pedido/entregues?inicio=2026-11-30&fim=2026-11-30
+
+### UC11
+
+POST http://localhost:8080/clientes
+Content-Type: application/json
+
+{ "cpf": "9003", "nome": "Zezinho Pato", "celular": "51999990000",
+  "endereco": "Rua X, 10", "email": "zezinho@email.com", "senha": "1234" }
+
+  ### UC12
+POST http://localhost:8080/clientes/login
+Content-Type: application/json
+
+{ "email": "huguinho.pato@email.com", "senha": "1234" }

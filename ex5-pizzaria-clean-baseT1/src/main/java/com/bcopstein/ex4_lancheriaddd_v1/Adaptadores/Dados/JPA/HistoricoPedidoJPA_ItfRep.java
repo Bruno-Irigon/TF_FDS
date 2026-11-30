@@ -8,8 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface HistoricoPedidoJPA_ItfRep extends JpaRepository<HistoricoPedidoModel, Long> {
     List<HistoricoPedidoModel> findByPedidoIdOrderById(Long pedidoId);
-}
 
-// mudancas para um status dentro de um intervalo de data/hora
-List<HistoricoPedidoModel> findByStatusAndDataHoraBetweenOrderByDataHora(
-            Pedido.Status status, LocalDateTime inicio, LocalDateTime fim);
+    // mudancas para um status dentro de um intervalo de data/hora
+    List<HistoricoPedidoModel> findByStatusAndDataHoraBetweenOrderByDataHora(
+        Pedido.Status status, LocalDateTime inicio, LocalDateTime fim
+        );
+}
