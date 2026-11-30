@@ -25,4 +25,20 @@ public class ClientesRepositoryJPA implements ClientesRepository {
         }
         return cliente.toCliente();
     }
+
+    @Override
+    public Cliente recuperaPorEmail(String email) {
+        return clienteRep.findByEmail(email).map(c -> c.toCliente()).orElse(null);
+    }
+
+    @Override
+    public boolean existeEmail(String email) {
+        return clienteRep.existsByEmail(email);
+    }
+
+    @Override
+    public void salva(Cliente c) {
+        clienteRep.save(new ClienteModel(c.getCpf(), c.getNome(), c.getCelular(),
+                                     c.getEndereco(), c.getEmail(), c.getSenha()));
+    }
 }
